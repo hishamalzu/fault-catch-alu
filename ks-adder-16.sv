@@ -19,44 +19,50 @@ module ks_adder_16 (
     assign p1[0] = p0[0];
     genvar i;
     generate
-        for (i = 1; i < 16; i++) begin : stage1
+        for (i = 1; i < 16; i=i+1) begin
             assign g1[i] = g0[i] | (p0[i] & g0[i-1]);
             assign p1[i] = p0[i] & p0[i-1];
         end
     endgenerate 
 
+    genvar j;
+
     assign g2[1:0] = g1[1:0];
     assign p2[1:0] = p1[1:0];
     generate
-        for (i = 2; i < 16; i++) begin : stage2
-            assign g2[i] = g1[i] | (p1[i] & g1[i-2]);
-            assign p2[i] = p1[i] & p1[i-2];
+        for (j = 2; j < 16; j=j+1) begin : stage2
+            assign g2[j] = g1[j] | (p1[j] & g1[j-2]);
+            assign p2[j] = p1[j] & p1[j-2];
         end
     endgenerate
 
     assign g3[3:0] = g2[3:0];
     assign p3[3:0] = p2[3:0];
+
+    genvar k;
     generate
-        for (i = 4; i < 16; i++) begin : stage3
-            assign g3[i] = g2[i] | (p2[i] & g2[i-4]);
-            assign p3[i] = p2[i] & p2[i-4];
+        for (k = 4; k < 16; k=k+1) begin : stage3
+            assign g3[k] = g2[k] | (p2[k] & g2[k-4]);
+            assign p3[k] = p2[k] & p2[k-4];
         end
     endgenerate
 
     assign g4[7:0] = g3[7:0];
     assign p4[7:0] = p3[7:0];
+    genvar l;
     generate
-        for (i = 8; i < 16; i++) begin : stage4
-            assign g4[i] = g3[i] | (p3[i] & g3[i-8]);
-            assign p4[i] = p3[i] & p3[i-8];
+        for (l = 8; l < 16; l=l+1) begin : stage4
+            assign g4[l] = g3[l] | (p3[l] & g3[l-8]);
+            assign p4[l] = p3[l] & p3[l-8];
         end
     endgenerate
 
     assign C[0] = Cin;
+    genvar m;
 
     generate
-        for (i = 1; i < 16; i++) begin : carry_gen
-            assign C[i+1] = g4[i] | (p4[i] & C[0]);
+        for (m = 0; m < 16; m=m+1) begin : carry_gen
+            assign C[m+1] = g4[m] | (p4[m] & C[0]);
         end
     endgenerate
 
